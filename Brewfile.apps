@@ -17,3 +17,9 @@ cask "ghostty"
 cask "karabiner-elements"
 cask "font-myricam" # VS Code で使っている
 cask "font-hackgen" # Ghostty で使っている（HackGen35）
+
+# Orca: Claude Code・Codex などを worktree ごとに並べて動かすアプリ。Homebrew の公式にはないので、作者（Stably AI）の tap から入れる。
+# 公式の cask "orca" は別のツール（plotly）なので、tap を付けた名前で書く。
+# 設定はアプリの状態と一緒に保存されるので、このリポジトリでは管理しない。利用データの送信は最初から有効なので、画面で切る（README）
+tap "stablyai/orca"
+cask "stablyai/orca/orca"
