@@ -15,6 +15,9 @@ brew "webp" # cwebp
 # アプリとフォント
 cask "ghostty"
 cask "karabiner-elements"
+# AeroSpace（タイル型のウィンドウマネージャー）。Homebrew の公式の cask にはなく、作者の tap から入れる
+tap "nikitabobko/tap"
+cask "nikitabobko/tap/aerospace"
 # ランチャー。よく使うアプリにショートカットを割り当てて呼び出す。設定は画面でする（このリポジトリでは管理しない）
 cask "raycast"
 cask "font-myricam" # VS Code で使っている
