@@ -94,7 +94,7 @@ Apple Silicon の Mac を前提にしている（Homebrew の場所を `/opt/hom
    - （`apps`）Ghostty を開き、アクセシビリティを許可する（Control の 2 回押しで出し入れするホットキーのため）。許可したら Ghostty を終了して開き直す。ログイン項目にも Ghostty を足す（起動していないとホットキーが効かない）
    - （`apps`）AeroSpace を開き、アクセシビリティを許可する。次からは、ログインしたときに自分で起動する（設定の `start-at-login`）
    - （`apps`）Orca を開き、設定の「プライバシーとテレメトリ」（英語の画面では Privacy）で「匿名の使用状況データを共有する」（Share anonymous usage data）を切る。最初は入っている。Orca の設定はアプリの状態と一緒に保存されるので、このリポジトリでは配れない。`DO_NOT_TRACK=1` も、Finder や Dock から開くと効かない（シェルの環境変数を受け取らない）
-   - （`apps`）Raycast を開き、最初の画面の案内に沿って、呼び出すキーと許可を設定する。よく使うアプリには、設定の「Extensions → Applications」でショートカット（Hotkey）を割り当てる
+   - （`apps`）Raycast を開き、最初の画面の案内に沿って、呼び出すキーと許可を設定する。よく使うアプリには、設定の「Extensions → Applications」でショートカット（Hotkey）を割り当てる。ショートカットに Control+Option+Command+英数字は使わない（AeroSpace がほぼすべて使っている）。右 Option は Control+Option+Command として送られるので、呼び出すキーを Option+Space にすると、左 Option でしか開かない
    - gh の拡張を入れる（拡張は gh の設定ファイルに残らない）: `gh extension install github/gh-actions-lock`
    - （`macos`）一度ログアウトしてログインし直す（キーリピートと外観、`apps` なら操作スペースの設定は、ログインし直すと反映される）
    - Neovim を初めて開くと、配色の iceberg を入れるか聞かれる。入れる版は `nvim-pack-lock.json` に書いてある
