@@ -30,7 +30,16 @@ stripComponents = 1
 # Codex は ~/.agents/skills を読む。Claude Code は ~/.claude/skills/yomiyasu（ここへのリンク）から読む
 [".agents/skills/yomiyasu"]
 type = "archive"
-url = "https://github.com/nanaism/yomiyasu/archive/refs/tags/v3.4.1.tar.gz"
+url = "https://github.com/nanaism/yomiyasu/archive/refs/tags/v3.5.0.tar.gz"
 exact = true
 stripComponents = 3
 include = ["*/skills/yomiyasu/**"]
+
+# PR に artifact（Markdown・HTML）を載せる gh の拡張 gh-pr-artifact（https://github.com/github/gh-pr-artifact）を、エージェントが使うためのスキル。
+# tar.gz の skills/gh-pr-artifact/ だけを置く。読まれ方は yomiyasu と同じ。拡張そのものは手で入れる（README の「新しい Mac で揃える」）
+[".agents/skills/gh-pr-artifact"]
+type = "archive"
+url = "https://github.com/github/gh-pr-artifact/archive/refs/tags/v0.5.1.tar.gz"
+exact = true
+stripComponents = 3
+include = ["*/skills/gh-pr-artifact/**"]
