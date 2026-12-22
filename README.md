@@ -9,7 +9,8 @@
 | `dot_zshenv` | `~/.zshenv` | zsh の設定の場所（`ZDOTDIR`）を決めるだけ |
 | `private_dot_config/zsh/` | `~/.config/zsh/` | zsh（`.zprofile`・`.zshrc`・エイリアス・関数） |
 | `.chezmoiexternal.toml` | `~/.local/share/zsh/plugins/`・`~/.agents/skills/` の `yomiyasu/` と `gh-pr-artifact/` | zsh のプラグインと、AI エージェントのスキル。スキルは [yomiyasu](https://github.com/nanaism/yomiyasu)（AI が書いた日本語を推敲する）と [gh-pr-artifact](https://github.com/github/gh-pr-artifact)（同じ名前の gh の拡張で、PR に Markdown や HTML の artifact を載せる。拡張は手で入れる）。Codex は `~/.agents/skills` を読む。chezmoi が GitHub から取ってくる |
-| `private_dot_claude/skills/` の `symlink_yomiyasu` と `symlink_gh-pr-artifact` | `~/.claude/skills/` の `yomiyasu` と `gh-pr-artifact` | `~/.agents/skills/` の同じ名前のスキルへのシンボリックリンク。Claude Code も同じスキルを読む |
+| `dot_agents/skills/cymbal/` | `~/.agents/skills/cymbal/` | [cymbal](https://github.com/1broseidon/cymbal)（コードの定義と呼び出し関係を索引から引く CLI。`Brewfile` で入れる）を AI エージェントが使うためのスキル。このリポジトリで書いたもの。cymbal は JSX で使う部品や定数の使用箇所を見つけられないので、`rg` の代わりではなく補助として使わせる（上流の見本のスキルは `rg` より優先させるので、使わない） |
+| `private_dot_claude/skills/` の `symlink_yomiyasu`・`symlink_gh-pr-artifact`・`symlink_cymbal` | `~/.claude/skills/` の `yomiyasu`・`gh-pr-artifact`・`cymbal` | `~/.agents/skills/` の同じ名前のスキルへのシンボリックリンク。Claude Code も同じスキルを読む |
 | `private_dot_config/starship.toml` | `~/.config/starship.toml` | starship（プロンプト）。既定から変えたのは、コマンドを待つ時間の上限を 1 秒に上げたこと（Mac が混んでいても node の版を出せるように）、Google Cloud のアカウント、パッケージの版（`package.json` の版など）、AWS のリージョンを出さないことと、記号に Nerd Font の文字を使わないこと（node の記号など）だけ |
 | `private_dot_config/git/` | `~/.config/git/` | git |
 | `private_dot_config/nvim/` | `~/.config/nvim/` | Neovim |
@@ -101,7 +102,7 @@ Apple Silicon の Mac を前提にしている（Homebrew の場所を `/opt/hom
 
 すでに `~/.zshrc` などがある Mac に入れるときは、先に控えを取り、残したい設定を `local` のファイルに移してから置く。
 
-- chezmoi は自分が置いたことのないファイルを、聞かずに上書きする。上書きされるのは `~/.zshenv`、`~/.config/zsh/`、`~/.config/git/` の `config` と `ignore`、`~/.config/nvim/`、`~/.config/starship.toml`、`~/.agents/skills/` と `~/.claude/skills/` の `yomiyasu` と `gh-pr-artifact`（`apps` なら Ghostty・Karabiner-Elements・mise の設定も）
+- chezmoi は自分が置いたことのないファイルを、聞かずに上書きする。上書きされるのは `~/.zshenv`、`~/.config/zsh/`、`~/.config/git/` の `config` と `ignore`、`~/.config/nvim/`、`~/.config/starship.toml`、`~/.agents/skills/` と `~/.claude/skills/` の `yomiyasu`・`gh-pr-artifact`・`cymbal`（`apps` なら Ghostty・Karabiner-Elements・mise の設定も）
 - 置いたあとは、zsh は `~/.zshrc`・`~/.zprofile` を読まない。置かれた `~/.zshenv` が zsh の設定の場所（`ZDOTDIR`）を `~/.config/zsh` に変えるため
 - 反対に、置いたあとも `~/.gitconfig` と Ghostty の `~/Library/Application Support/com.mitchellh.ghostty/` の設定は読まれ、同じ項目はこのリポジトリの設定より優先される（6・7 で片付ける）
 

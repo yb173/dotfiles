@@ -19,5 +19,6 @@ brew "uv"
 
 # 検索・JSON・ディレクトリの表示
 brew "ripgrep"
+brew "cymbal" # コードの定義と呼び出し関係を引く。エージェントがスキル（dot_agents/skills/cymbal）で使う
 brew "jq"
 brew "tree"
