@@ -36,7 +36,7 @@ stripComponents = 3
 include = ["*/skills/yomiyasu/**"]
 
 # PR に artifact（Markdown・HTML）を載せる gh の拡張 gh-pr-artifact（https://github.com/github/gh-pr-artifact）を、エージェントが使うためのスキル。
-# tar.gz の skills/gh-pr-artifact/ だけを置く。読まれ方は yomiyasu と同じ。拡張そのものは手で入れる（README の「新しい Mac で揃える」）
+# tar.gz の skills/gh-pr-artifact/ だけを置く。読まれ方は yomiyasu と同じ。拡張そのものは run_onchange_after_gh-extensions.sh.tmpl が、この URL の版で入れる
 [".agents/skills/gh-pr-artifact"]
 type = "archive"
 url = "https://github.com/github/gh-pr-artifact/archive/refs/tags/v0.5.1.tar.gz"
@@ -45,7 +45,7 @@ stripComponents = 3
 include = ["*/skills/gh-pr-artifact/**"]
 
 # スタックした PR（下の PR のブランチに積む PR の連なり）を扱う gh の拡張 gh-stack（https://github.com/github/gh-stack）を、エージェントが使うためのスキル。
-# tar.gz の skills/gh-stack/ だけを置く。読まれ方は yomiyasu と同じ。拡張そのものは手で入れる（README の「新しい Mac で揃える」）
+# tar.gz の skills/gh-stack/ だけを置く。読まれ方は yomiyasu と同じ。拡張そのものは run_onchange_after_gh-extensions.sh.tmpl が、この URL の版で入れる
 [".agents/skills/gh-stack"]
 type = "archive"
 url = "https://github.com/github/gh-stack/archive/refs/tags/v0.3.0.tar.gz"

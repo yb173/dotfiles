@@ -1,0 +1,27 @@
+{{/* 版は、このリポジトリのほかのファイルに書いてあるものを使う（スキルと拡張、CI と手元で、版がずれないように） */ -}}
+{{ $externals := include ".chezmoiexternal.toml" | fromToml -}}
+{{ $actionsLock := regexFind `uses: github/gh-actions-lock@verify/\S+` (include ".github/workflows/verify-lockfile.yml") -}}
+{{/* 版が空のまま --pin に渡すと、gh は黙って最新版を入れる。見つからないときは、ここで止める */ -}}
+{{ if not $actionsLock }}{{ fail "verify-lockfile.yml に github/gh-actions-lock@verify/<版> が見つからない" }}{{ end -}}
+#!/bin/sh
+# gh の拡張を、版を固定して入れる。chezmoi apply が ~ を書き換えたあとで実行する。
+# chezmoi は、描いたスクリプトの中身が前に実行したときと違うと実行するので、下の版が変わると実行される
+#
+# 版の出どころ
+#   gh-pr-artifact・gh-stack: .chezmoiexternal.toml のスキルの URL（Renovate が上げる）
+#   gh-actions-lock: .github/workflows/verify-lockfile.yml の Action（Dependabot が上げる）
+set -eu
+
+# 入っていれば、消してから入れ直す。gh extension install は、入っている拡張には何もせず、
+# --force を付けると、--pin の版ではなく最新版に上げるため
+install_extension() {
+  if gh extension list | cut -f2 | grep -qx "github/$1"; then
+    gh extension remove "$1"
+  fi
+  gh extension install "github/$1" --pin "$2"
+}
+
+install_extension gh-actions-lock {{ $actionsLock | base | quote }}
+{{ range list "gh-pr-artifact" "gh-stack" -}}
+install_extension {{ . }} {{ index $externals (printf ".agents/skills/%s" .) "url" | base | trimSuffix ".tar.gz" | quote }}
+{{ end -}}
