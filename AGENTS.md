@@ -17,10 +17,12 @@
   - 理由: 書き忘れると `~` に置かれる。`~/CLAUDE.md` ができると、ホームの下のすべてのプロジェクトで Claude Code が読んでしまう
 - 外から取ってくるもの（zsh のプラグインと、スキルの yomiyasu・gh-pr-artifact・gh-stack）は `.chezmoiexternal.toml` に、版を固定した URL で書く
   - URL は `https://github.com/<owner>/<repo>/archive/refs/tags/<タグ>.tar.gz` の形にする。Renovate はこの形の URL を正規表現で見つけて版を上げる（`.github/renovate.json5` の `matchStrings`）。形を変えるときは、`matchStrings` も直す
+- gh の拡張は `run_onchange_after_gh-extensions.sh.tmpl` で、版を固定して入れる。版はこのスクリプトに書かず、bot が上げるファイルから読む（gh-pr-artifact・gh-stack は `.chezmoiexternal.toml` のスキルの URL、gh-actions-lock は `.github/workflows/verify-lockfile.yml`）
+  - 理由: スキルと拡張、CI と手元で、版がずれないようにするため
 
 ## 置く前と後に確かめる
 
-- `chezmoi apply` はこの Mac の設定をその場で書き換え、`run_onchange_` のスクリプトも実行する（Brewfile が変わっていれば `brew bundle` で入れ、macOS の設定のスクリプトは Dock と Finder を再起動する）。置く前に `chezmoi diff` で差分を見る。`~/.zshenv` や macOS の設定のように影響が大きいものは、利用者に伝えてから置く
+- `chezmoi apply` はこの Mac の設定をその場で書き換え、`run_onchange_` のスクリプトも実行する（Brewfile が変わっていれば `brew bundle` で入れ、gh の拡張の版が変わっていれば入れ直し、macOS の設定のスクリプトは Dock と Finder を再起動する）。置く前に `chezmoi diff` で差分を見る。`~/.zshenv` や macOS の設定のように影響が大きいものは、利用者に伝えてから置く
 - ファイルの種類ごとの確かめ方
   - zsh: `zsh -n <ファイル>` で構文を見る。`~/.zshenv` を替える前に `ZDOTDIR=~/.config/zsh zsh -il` で試す（今のシェルは変わらない）
   - シェルスクリプト: `sh -n`

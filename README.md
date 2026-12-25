@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `dot_zshenv` | `~/.zshenv` | zsh の設定の場所（`ZDOTDIR`）を決めるだけ |
 | `private_dot_config/zsh/` | `~/.config/zsh/` | zsh（`.zprofile`・`.zshrc`・エイリアス・関数） |
-| `.chezmoiexternal.toml` | `~/.local/share/zsh/plugins/`・`~/.agents/skills/` の `yomiyasu/`・`gh-pr-artifact/`・`gh-stack/` | zsh のプラグインと、AI エージェントのスキル。スキルは [yomiyasu](https://github.com/nanaism/yomiyasu)（AI が書いた日本語を推敲する）、[gh-pr-artifact](https://github.com/github/gh-pr-artifact)（同じ名前の gh の拡張で、PR に Markdown や HTML の artifact を載せる）、[gh-stack](https://github.com/github/gh-stack)（同じ名前の gh の拡張で、スタックした PR を作る・積み直す・マージする）。gh の拡張は手で入れる。Codex は `~/.agents/skills` を読む。chezmoi が GitHub から取ってくる |
+| `.chezmoiexternal.toml` | `~/.local/share/zsh/plugins/`・`~/.agents/skills/` の `yomiyasu/`・`gh-pr-artifact/`・`gh-stack/` | zsh のプラグインと、AI エージェントのスキル。スキルは [yomiyasu](https://github.com/nanaism/yomiyasu)（AI が書いた日本語を推敲する）、[gh-pr-artifact](https://github.com/github/gh-pr-artifact)（同じ名前の gh の拡張で、PR に Markdown や HTML の artifact を載せる）、[gh-stack](https://github.com/github/gh-stack)（同じ名前の gh の拡張で、スタックした PR を作る・積み直す・マージする）。gh の拡張は、下の `run_onchange_after_gh-extensions.sh.tmpl` が入れる。Codex は `~/.agents/skills` を読む。chezmoi が GitHub から取ってくる |
 | `dot_agents/skills/cymbal/` | `~/.agents/skills/cymbal/` | [cymbal](https://github.com/1broseidon/cymbal)（コードの定義と呼び出し関係を索引から引く CLI。`Brewfile` で入れる）を AI エージェントが使うためのスキル。このリポジトリで書いたもの。cymbal は JSX で使う部品や定数の使用箇所を見つけられないので、`rg` の代わりではなく補助として使わせる（上流の見本のスキルは `rg` より優先させるので、使わない） |
 | `private_dot_claude/skills/` の `symlink_yomiyasu`・`symlink_gh-pr-artifact`・`symlink_gh-stack`・`symlink_cymbal` | `~/.claude/skills/` の `yomiyasu`・`gh-pr-artifact`・`gh-stack`・`cymbal` | `~/.agents/skills/` の同じ名前のスキルへのシンボリックリンク。Claude Code も同じスキルを読む |
 | `private_dot_config/starship.toml` | `~/.config/starship.toml` | starship（プロンプト）。既定から変えたのは、コマンドを待つ時間の上限を 1 秒に上げたこと（Mac が混んでいても node の版を出せるように）、Google Cloud のアカウント、パッケージの版（`package.json` の版など）、AWS のリージョンを出さないことと、記号に Nerd Font の文字を使わないこと（node の記号など）だけ |
@@ -20,6 +20,7 @@
 | `run_onchange_before_brew-bundle.sh.tmpl` | （置かない。chezmoi が実行する） | `Brewfile` が変わったら、`~` を書き換える前に、足りないものを `brew bundle` で入れる |
 | `run_onchange_before_brew-bundle-apps.sh.tmpl` | （置かない。chezmoi が実行する） | `Brewfile.apps` について同じことをする（`apps` のときだけ） |
 | `run_onchange_macos-defaults.sh.tmpl` | （置かない。chezmoi が実行する） | macOS の設定（`defaults write`。`macos` のときだけ） |
+| `run_onchange_after_gh-extensions.sh.tmpl` | （置かない。chezmoi が実行する） | gh の拡張（gh-actions-lock・gh-pr-artifact・gh-stack）の版が変わったら、置いたあとで、その版に固定して入れ直す。版は、gh-actions-lock は `.github/workflows/verify-lockfile.yml`、ほかの 2 つは `.chezmoiexternal.toml` のスキルの URL から読む |
 | `run_onchange_after_mise-install.sh.tmpl` | （置かない。chezmoi が実行する） | mise の設定が変わったら、置いたあとで `mise install` する（`apps` のときだけ） |
 | `run_onchange_after_karabiner-keyboard-check.sh.tmpl` | （置かない。chezmoi が実行する） | US 配列でないキーボードがあれば、警告を出す（`apps` のときだけ。Karabiner-Elements の設定を初めて置いたときと、変わったとき） |
 | `Brewfile` | （置かない） | Homebrew で入れるもの（シェルと、シェルから使う CLI。どの Mac にも入れる） |
@@ -36,7 +37,7 @@
     - 書くときは `git config --file ~/.config/git/config.local …` を使う。git が勧める `git config --global` は、`~/.gitconfig` がないと chezmoi が置いた `~/.config/git/config` に書く
   - `.zshenv` 用の `local` のファイルは作らない。`.zshenv` はスクリプトの zsh も含めてすべての zsh が読み、macOS では後から `/etc/zprofile` の `path_helper` が PATH を並べ直すため
 - yomiyasu は名前を出して頼んだとき（`/yomiyasu`、「yomiyasu で直して」など）だけ使われる。いつも使わせる 1 行（yomiyasu の README の「毎回 yomiyasu を使いたいとき」）は、`CLAUDE.md`・`AGENTS.md` に書いていない
-- `run_onchange_` のスクリプトは、中身が前に実行したときと変わると、`chezmoi apply` が実行する。Brewfile の 2 つ・mise・Karabiner-Elements のスクリプトには、それぞれ `Brewfile`・`Brewfile.apps`・mise の設定・`karabiner.json` のハッシュが書かれる（`.tmpl` なので、chezmoi が描くときに入れる）ので、そのファイルが変わると実行される。空に描かれたスクリプトは実行しない
+- `run_onchange_` のスクリプトは、中身が前に実行したときと変わると、`chezmoi apply` が実行する。Brewfile の 2 つ・mise・Karabiner-Elements のスクリプトには、それぞれ `Brewfile`・`Brewfile.apps`・mise の設定・`karabiner.json` のハッシュが書かれる（`.tmpl` なので、chezmoi が描くときに入れる）ので、そのファイルが変わると実行される。gh の拡張のスクリプトには拡張の版が書かれるので、版が変わると実行される。空に描かれたスクリプトは実行しない
 
 ### Mac ごとに選ぶもの
 
@@ -63,7 +64,7 @@ Apple Silicon の Mac を前提にしている（Homebrew の場所を `/opt/hom
    eval "$(/opt/homebrew/bin/brew shellenv)"
    ```
 
-2. GitHub にログインする。次の clone は SSH でするので、clone より前に要る（リポジトリは public なので、HTTPS なら認証なしでも clone できる。ただ、push するにはやはり要る）。聞かれたら `GitHub.com` → `SSH` を選び、SSH の鍵を作って登録する
+2. GitHub にログインする。次の clone は SSH でするので、clone より前に要る（リポジトリは public なので、HTTPS なら認証なしでも clone できる。ただ、push するときと、`chezmoi apply` が gh の拡張を入れるときに、やはり要る）。聞かれたら `GitHub.com` → `SSH` を選び、SSH の鍵を作って登録する
 
    ```sh
    brew install gh chezmoi
@@ -83,7 +84,7 @@ Apple Silicon の Mac を前提にしている（Homebrew の場所を `/opt/hom
    `chezmoi apply` は次の順に進む。途中で失敗したら、直してから `chezmoi apply` をもう一度実行する（済んだスクリプトはもう実行しない）
    1. `Brewfile`（`apps` なら `Brewfile.apps` も）のものを `brew bundle` で入れる。Karabiner-Elements はインストーラーなので、管理者のパスワードを聞かれる。先に入れるので、置いた `.zshrc` が、まだ入っていない mise や starship を呼ぶことはない
    2. `~` に置き、zsh のプラグインとスキル（yomiyasu・gh-pr-artifact・gh-stack）を取ってくる。`macos` なら macOS の設定のスクリプトを実行する（Dock と Finder が再起動する）
-   3. `apps` なら、mise で node と python を入れる
+   3. gh の拡張を入れる。`apps` なら、mise で node と python を入れる
 
 4. 画面で許可を出し、残りを手で済ませる
    - git の名前とメールを `~/.config/git/config.local` に書く: `git config --file ~/.config/git/config.local user.name <名前>` と `git config --file ~/.config/git/config.local user.email <メール>`
@@ -91,7 +92,6 @@ Apple Silicon の Mac を前提にしている（Homebrew の場所を `/opt/hom
    - （`apps`）Ghostty を開き、アクセシビリティを許可する（Control の 2 回押しで出し入れするホットキーのため）。許可したら Ghostty を終了して開き直す。ログイン項目にも Ghostty を足す（起動していないとホットキーが効かない）
    - （`apps`）Orca を開き、設定の「プライバシーとテレメトリ」（英語の画面では Privacy）で「匿名の使用状況データを共有する」（Share anonymous usage data）を切る。最初は入っている。Orca の設定はアプリの状態と一緒に保存されるので、このリポジトリでは配れない。`DO_NOT_TRACK=1` も、Finder や Dock から開くと効かない（シェルの環境変数を受け取らない）
    - （`apps`）Raycast を開き、最初の画面の案内に沿って、呼び出すキーと許可を設定する。よく使うアプリには、設定の「Extensions → Applications」でショートカット（Hotkey）を割り当てる
-   - gh の拡張を入れる（拡張は gh の設定ファイルに残らない）: `gh extension install github/gh-actions-lock`、`gh extension install github/gh-pr-artifact`、`gh extension install github/gh-stack`
    - （`macos`）一度ログアウトしてログインし直す（キーリピートと外観はログインし直すと反映される）
    - Neovim を初めて開くと、配色の iceberg を入れるか聞かれる。入れる版は `nvim-pack-lock.json` に書いてある
    - この Mac だけの設定があれば、`~/.config/zsh/local.zprofile`（環境変数・PATH）と `~/.config/zsh/local.zsh`（補完・エイリアスなど）に書く
@@ -241,6 +241,7 @@ chezmoi apply
 - `chezmoi apply` は変わったものに合わせて次もする
   - `Brewfile`（`apps` なら `Brewfile.apps` も）が変わっていれば、`~` を書き換える前に、足りないものを `brew bundle` で入れる（入っているものの版は上げない）
   - zsh のプラグインやスキル（yomiyasu・gh-pr-artifact・gh-stack）の版が変わっていれば、取り直す
+  - gh の拡張（gh-actions-lock・gh-pr-artifact・gh-stack）の版が変わっていれば、置いたあとで、3 つとも入れ直す
   - （`macos`）macOS の設定のスクリプトが変わっていれば、実行する（Dock と Finder が再起動する）
   - （`apps`）mise の設定が変わっていれば、置いたあとで `mise install` する
   - （`apps`）Karabiner-Elements の設定が変わっていれば、置いたあとでキーボードが US 配列かを確かめ、違えば警告を出す（上の「Mac ごとに選ぶもの」）
@@ -266,7 +267,7 @@ chezmoi apply
 | node・python（mise） | `mise upgrade` で新しい版を入れる（設定は node が `26`、python が `latest`。node は 26 の中で最新になり、27 には上がらない）。新しい版があるかは `mise outdated` で見る。mise は入っている中で最新の版を使うので、`mise upgrade` するまでは今の版のまま。古い版は 1 日後に消える。プロジェクトに `.node-version` などがあれば、そちらの版を使う | 変わらない。node を 26 より上げるときは、`config.toml` の `26` を書き換える |
 | zsh のプラグイン・スキル（yomiyasu・gh-pr-artifact・gh-stack） | 新しいタグが出て 7 日たつと、Renovate が `.chezmoiexternal.toml` の URL のタグを書き換える PR を作る。差分（スキルはリリースノートも）を見てマージし、`chezmoi apply` で取り直す。yomiyasu は版がよく出るので、PR もよく来る。Renovate が見つけたものと、待っている版は、issue の「Dependency Dashboard」に出る。手で上げるときは、URL のタグを書き換えて PR にする | PR で変わる |
 | GitHub Actions（ワークフローの Action） | マイナー版・パッチ版は、Dependabot が週に 1 回 PR を作る。Dependabot は `actions.lock` も一緒に更新する。`verify-lockfile` が失敗したときは、PR のブランチで `actions.lock` を更新して push してからマージする: `gh pr checkout <番号>` → `gh actions-lock` → `git commit -am 'ci: actions.lock を更新する'` → `git push`。メジャー版は PR にならない（使い方が変わることがあるため）。ときどき各 Action のリリース（`gh release list -R actions/checkout` など）を見て、リリースノートを読んでから手で上げる: ワークフローの版を書き換え、`gh actions-lock` を実行して PR にする | PR で変わる |
-| gh の拡張（gh-actions-lock・gh-pr-artifact・gh-stack） | gh-actions-lock は `gh extension upgrade actions-lock`。`verify-lockfile` が使う版（`github/gh-actions-lock@verify/v*`）は Dependabot が上げるので、手元もときどき上げる。gh-pr-artifact は `gh extension upgrade pr-artifact`、gh-stack は `gh extension upgrade stack`。この 2 つは、スキルの版を上げる Renovate の PR をマージしたら、拡張も上げる（スキルには、その版の拡張の使い方が書いてある） | 変わらない |
+| gh の拡張（gh-actions-lock・gh-pr-artifact・gh-stack） | bot の PR をマージして `chezmoi apply` すると、その版で入れ直す。gh-pr-artifact・gh-stack はスキルと同じ版（スキルには、その版の拡張の使い方が書いてある）で、Renovate がスキルの版を上げる。gh-actions-lock は `verify-lockfile` が使う版（`github/gh-actions-lock@verify/v*`）と同じで、Dependabot が上げる。版を固定して入れるので、`gh extension upgrade` では上げない。手で消したものは、版が変わるまで `chezmoi apply` では戻らない。戻すときは `gh extension install github/<名前> --pin <版>` | PR で変わる |
 | Neovim のプラグイン（iceberg） | Neovim で `:lua vim.pack.update()`。変わる中身が出るので、よければ `:write` で確定する。`~/.config/nvim/nvim-pack-lock.json` が書き換わる | `chezmoi re-add` で戻す |
 
 ## zsh で使える関数
