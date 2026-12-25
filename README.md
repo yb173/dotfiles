@@ -8,9 +8,9 @@
 | --- | --- | --- |
 | `dot_zshenv` | `~/.zshenv` | zsh の設定の場所（`ZDOTDIR`）を決めるだけ |
 | `private_dot_config/zsh/` | `~/.config/zsh/` | zsh（`.zprofile`・`.zshrc`・エイリアス・関数） |
-| `.chezmoiexternal.toml` | `~/.local/share/zsh/plugins/`・`~/.agents/skills/` の `yomiyasu/` と `gh-pr-artifact/` | zsh のプラグインと、AI エージェントのスキル。スキルは [yomiyasu](https://github.com/nanaism/yomiyasu)（AI が書いた日本語を推敲する）と [gh-pr-artifact](https://github.com/github/gh-pr-artifact)（同じ名前の gh の拡張で、PR に Markdown や HTML の artifact を載せる。拡張は手で入れる）。Codex は `~/.agents/skills` を読む。chezmoi が GitHub から取ってくる |
+| `.chezmoiexternal.toml` | `~/.local/share/zsh/plugins/`・`~/.agents/skills/` の `yomiyasu/`・`gh-pr-artifact/`・`gh-stack/` | zsh のプラグインと、AI エージェントのスキル。スキルは [yomiyasu](https://github.com/nanaism/yomiyasu)（AI が書いた日本語を推敲する）、[gh-pr-artifact](https://github.com/github/gh-pr-artifact)（同じ名前の gh の拡張で、PR に Markdown や HTML の artifact を載せる）、[gh-stack](https://github.com/github/gh-stack)（同じ名前の gh の拡張で、スタックした PR を作る・積み直す・マージする）。gh の拡張は手で入れる。Codex は `~/.agents/skills` を読む。chezmoi が GitHub から取ってくる |
 | `dot_agents/skills/cymbal/` | `~/.agents/skills/cymbal/` | [cymbal](https://github.com/1broseidon/cymbal)（コードの定義と呼び出し関係を索引から引く CLI。`Brewfile` で入れる）を AI エージェントが使うためのスキル。このリポジトリで書いたもの。cymbal は JSX で使う部品や定数の使用箇所を見つけられないので、`rg` の代わりではなく補助として使わせる（上流の見本のスキルは `rg` より優先させるので、使わない） |
-| `private_dot_claude/skills/` の `symlink_yomiyasu`・`symlink_gh-pr-artifact`・`symlink_cymbal` | `~/.claude/skills/` の `yomiyasu`・`gh-pr-artifact`・`cymbal` | `~/.agents/skills/` の同じ名前のスキルへのシンボリックリンク。Claude Code も同じスキルを読む |
+| `private_dot_claude/skills/` の `symlink_yomiyasu`・`symlink_gh-pr-artifact`・`symlink_gh-stack`・`symlink_cymbal` | `~/.claude/skills/` の `yomiyasu`・`gh-pr-artifact`・`gh-stack`・`cymbal` | `~/.agents/skills/` の同じ名前のスキルへのシンボリックリンク。Claude Code も同じスキルを読む |
 | `private_dot_config/starship.toml` | `~/.config/starship.toml` | starship（プロンプト）。既定から変えたのは、コマンドを待つ時間の上限を 1 秒に上げたこと（Mac が混んでいても node の版を出せるように）、Google Cloud のアカウント、パッケージの版（`package.json` の版など）、AWS のリージョンを出さないことと、記号に Nerd Font の文字を使わないこと（node の記号など）だけ |
 | `private_dot_config/git/` | `~/.config/git/` | git |
 | `private_dot_config/nvim/` | `~/.config/nvim/` | Neovim |
@@ -82,7 +82,7 @@ Apple Silicon の Mac を前提にしている（Homebrew の場所を `/opt/hom
 
    `chezmoi apply` は次の順に進む。途中で失敗したら、直してから `chezmoi apply` をもう一度実行する（済んだスクリプトはもう実行しない）
    1. `Brewfile`（`apps` なら `Brewfile.apps` も）のものを `brew bundle` で入れる。Karabiner-Elements はインストーラーなので、管理者のパスワードを聞かれる。先に入れるので、置いた `.zshrc` が、まだ入っていない mise や starship を呼ぶことはない
-   2. `~` に置き、zsh のプラグインとスキル（yomiyasu・gh-pr-artifact）を取ってくる。`macos` なら macOS の設定のスクリプトを実行する（Dock と Finder が再起動する）
+   2. `~` に置き、zsh のプラグインとスキル（yomiyasu・gh-pr-artifact・gh-stack）を取ってくる。`macos` なら macOS の設定のスクリプトを実行する（Dock と Finder が再起動する）
    3. `apps` なら、mise で node と python を入れる
 
 4. 画面で許可を出し、残りを手で済ませる
@@ -91,7 +91,7 @@ Apple Silicon の Mac を前提にしている（Homebrew の場所を `/opt/hom
    - （`apps`）Ghostty を開き、アクセシビリティを許可する（Control の 2 回押しで出し入れするホットキーのため）。許可したら Ghostty を終了して開き直す。ログイン項目にも Ghostty を足す（起動していないとホットキーが効かない）
    - （`apps`）Orca を開き、設定の「プライバシーとテレメトリ」（英語の画面では Privacy）で「匿名の使用状況データを共有する」（Share anonymous usage data）を切る。最初は入っている。Orca の設定はアプリの状態と一緒に保存されるので、このリポジトリでは配れない。`DO_NOT_TRACK=1` も、Finder や Dock から開くと効かない（シェルの環境変数を受け取らない）
    - （`apps`）Raycast を開き、最初の画面の案内に沿って、呼び出すキーと許可を設定する。よく使うアプリには、設定の「Extensions → Applications」でショートカット（Hotkey）を割り当てる
-   - gh の拡張を入れる（拡張は gh の設定ファイルに残らない）: `gh extension install github/gh-actions-lock` と `gh extension install github/gh-pr-artifact`
+   - gh の拡張を入れる（拡張は gh の設定ファイルに残らない）: `gh extension install github/gh-actions-lock`、`gh extension install github/gh-pr-artifact`、`gh extension install github/gh-stack`
    - （`macos`）一度ログアウトしてログインし直す（キーリピートと外観はログインし直すと反映される）
    - Neovim を初めて開くと、配色の iceberg を入れるか聞かれる。入れる版は `nvim-pack-lock.json` に書いてある
    - この Mac だけの設定があれば、`~/.config/zsh/local.zprofile`（環境変数・PATH）と `~/.config/zsh/local.zsh`（補完・エイリアスなど）に書く
@@ -102,7 +102,7 @@ Apple Silicon の Mac を前提にしている（Homebrew の場所を `/opt/hom
 
 すでに `~/.zshrc` などがある Mac に入れるときは、先に控えを取り、残したい設定を `local` のファイルに移してから置く。
 
-- chezmoi は自分が置いたことのないファイルを、聞かずに上書きする。上書きされるのは `~/.zshenv`、`~/.config/zsh/`、`~/.config/git/` の `config` と `ignore`、`~/.config/nvim/`、`~/.config/starship.toml`、`~/.agents/skills/` と `~/.claude/skills/` の `yomiyasu`・`gh-pr-artifact`・`cymbal`（`apps` なら Ghostty・Karabiner-Elements・mise の設定も）
+- chezmoi は自分が置いたことのないファイルを、聞かずに上書きする。上書きされるのは `~/.zshenv`、`~/.config/zsh/`、`~/.config/git/` の `config` と `ignore`、`~/.config/nvim/`、`~/.config/starship.toml`、`~/.agents/skills/` と `~/.claude/skills/` の `yomiyasu`・`gh-pr-artifact`・`gh-stack`・`cymbal`（`apps` なら Ghostty・Karabiner-Elements・mise の設定も）
 - 置いたあとは、zsh は `~/.zshrc`・`~/.zprofile` を読まない。置かれた `~/.zshenv` が zsh の設定の場所（`ZDOTDIR`）を `~/.config/zsh` に変えるため
 - 反対に、置いたあとも `~/.gitconfig` と Ghostty の `~/Library/Application Support/com.mitchellh.ghostty/` の設定は読まれ、同じ項目はこのリポジトリの設定より優先される（6・7 で片付ける）
 
@@ -240,7 +240,7 @@ chezmoi apply
 - その Mac に `~/.config/git/config.local`（git の名前とメール）がなければ、`chezmoi apply` の前に作る（書き方は上の「何がどこに置かれるか」）。git の設定には名前とメールを書いていないので、ないとコミットのときに止まる
 - `chezmoi apply` は変わったものに合わせて次もする
   - `Brewfile`（`apps` なら `Brewfile.apps` も）が変わっていれば、`~` を書き換える前に、足りないものを `brew bundle` で入れる（入っているものの版は上げない）
-  - zsh のプラグインやスキル（yomiyasu・gh-pr-artifact）の版が変わっていれば、取り直す
+  - zsh のプラグインやスキル（yomiyasu・gh-pr-artifact・gh-stack）の版が変わっていれば、取り直す
   - （`macos`）macOS の設定のスクリプトが変わっていれば、実行する（Dock と Finder が再起動する）
   - （`apps`）mise の設定が変わっていれば、置いたあとで `mise install` する
   - （`apps`）Karabiner-Elements の設定が変わっていれば、置いたあとでキーボードが US 配列かを確かめ、違えば警告を出す（上の「Mac ごとに選ぶもの」）
@@ -264,9 +264,9 @@ chezmoi apply
 | Homebrew で入れた CLI とフォント（chezmoi・Neovim なども） | `brew update` のあと `brew upgrade`。上がるものは `brew outdated` で見る | 変わらない（Brewfile は版を書かない） |
 | Ghostty・Karabiner-Elements・Orca・Raycast | アプリの中の更新で上がる。cask が「アプリが自分で更新する」（`auto_updates`）なので、`brew upgrade` は飛ばす。Homebrew で上げるなら `brew upgrade --greedy-auto-updates` | 変わらない |
 | node・python（mise） | `mise upgrade` で新しい版を入れる（設定は node が `26`、python が `latest`。node は 26 の中で最新になり、27 には上がらない）。新しい版があるかは `mise outdated` で見る。mise は入っている中で最新の版を使うので、`mise upgrade` するまでは今の版のまま。古い版は 1 日後に消える。プロジェクトに `.node-version` などがあれば、そちらの版を使う | 変わらない。node を 26 より上げるときは、`config.toml` の `26` を書き換える |
-| zsh のプラグイン・スキル（yomiyasu・gh-pr-artifact） | 新しいタグが出て 7 日たつと、Renovate が `.chezmoiexternal.toml` の URL のタグを書き換える PR を作る。差分（スキルはリリースノートも）を見てマージし、`chezmoi apply` で取り直す。yomiyasu は版がよく出るので、PR もよく来る。Renovate が見つけたものと、待っている版は、issue の「Dependency Dashboard」に出る。手で上げるときは、URL のタグを書き換えて PR にする | PR で変わる |
+| zsh のプラグイン・スキル（yomiyasu・gh-pr-artifact・gh-stack） | 新しいタグが出て 7 日たつと、Renovate が `.chezmoiexternal.toml` の URL のタグを書き換える PR を作る。差分（スキルはリリースノートも）を見てマージし、`chezmoi apply` で取り直す。yomiyasu は版がよく出るので、PR もよく来る。Renovate が見つけたものと、待っている版は、issue の「Dependency Dashboard」に出る。手で上げるときは、URL のタグを書き換えて PR にする | PR で変わる |
 | GitHub Actions（ワークフローの Action） | マイナー版・パッチ版は、Dependabot が週に 1 回 PR を作る。Dependabot は `actions.lock` も一緒に更新する。`verify-lockfile` が失敗したときは、PR のブランチで `actions.lock` を更新して push してからマージする: `gh pr checkout <番号>` → `gh actions-lock` → `git commit -am 'ci: actions.lock を更新する'` → `git push`。メジャー版は PR にならない（使い方が変わることがあるため）。ときどき各 Action のリリース（`gh release list -R actions/checkout` など）を見て、リリースノートを読んでから手で上げる: ワークフローの版を書き換え、`gh actions-lock` を実行して PR にする | PR で変わる |
-| gh の拡張（gh-actions-lock・gh-pr-artifact） | gh-actions-lock は `gh extension upgrade actions-lock`。`verify-lockfile` が使う版（`github/gh-actions-lock@verify/v*`）は Dependabot が上げるので、手元もときどき上げる。gh-pr-artifact は `gh extension upgrade pr-artifact`。スキルの版を上げる Renovate の PR をマージしたら、拡張も上げる（スキルには、その版の拡張の使い方が書いてある） | 変わらない |
+| gh の拡張（gh-actions-lock・gh-pr-artifact・gh-stack） | gh-actions-lock は `gh extension upgrade actions-lock`。`verify-lockfile` が使う版（`github/gh-actions-lock@verify/v*`）は Dependabot が上げるので、手元もときどき上げる。gh-pr-artifact は `gh extension upgrade pr-artifact`、gh-stack は `gh extension upgrade stack`。この 2 つは、スキルの版を上げる Renovate の PR をマージしたら、拡張も上げる（スキルには、その版の拡張の使い方が書いてある） | 変わらない |
 | Neovim のプラグイン（iceberg） | Neovim で `:lua vim.pack.update()`。変わる中身が出るので、よければ `:write` で確定する。`~/.config/nvim/nvim-pack-lock.json` が書き換わる | `chezmoi re-add` で戻す |
 
 ## zsh で使える関数
