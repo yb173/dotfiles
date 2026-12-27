@@ -22,6 +22,14 @@
 
   // 出てから 7 日たっていない版は上げない。上流のリリースが乗っ取られたときに、すぐ取り込まないため
   minimumReleaseAge: '7 days',
+  packageRules: [
+    {
+      // gh のスキル（cli/cli）。gh はほぼ毎週リリースされるので、PR を作るのは毎月 1 日（UTC）だけにする。
+      // schedule:monthly は 1 日の 0〜4 時だけで、その間に Renovate が動かないと 1 か月飛ぶので、1 日の終日にする
+      matchDepNames: ['cli/cli'],
+      schedule: ['* * 1 * *'],
+    },
+  ],
   // 自動ではマージしない。PR の差分（URL のタグ）を見てからマージする
   automerge: false,
   labels: ['dependencies'],

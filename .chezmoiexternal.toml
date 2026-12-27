@@ -52,3 +52,12 @@ url = "https://github.com/github/gh-stack/archive/refs/tags/v0.3.0.tar.gz"
 exact = true
 stripComponents = 3
 include = ["*/skills/gh-stack/**"]
+
+# gh そのものの使い方を、エージェントが読むためのスキル（https://github.com/cli/cli の skills/gh）。PR のレビューや CI を待つ gh event listen の使い方も入っている。
+# tar.gz の skills/gh/ だけを置く。読まれ方は yomiyasu と同じ。gh は Brewfile で入れる。gh はほぼ毎週リリースされるので、Renovate の PR は月に 1 回に絞っている
+[".agents/skills/gh"]
+type = "archive"
+url = "https://github.com/cli/cli/archive/refs/tags/v2.108.0.tar.gz"
+exact = true
+stripComponents = 3
+include = ["*/skills/gh/**"]
